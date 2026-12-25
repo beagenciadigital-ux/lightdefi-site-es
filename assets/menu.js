@@ -96,3 +96,47 @@ document.addEventListener("DOMContentLoaded", function () {
       .catch(function () {});
   }
 });
+
+/* Compartir: URL + título da página visitada (Web Share API;
+   sem suporte, copia o link e avisa). */
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-ld-share]").forEach(function (btn) {
+    var label = btn.querySelector("[data-ld-share-label]");
+    var feedback = btn.parentElement.querySelector("[data-ld-share-feedback]");
+    function aviso(msg) {
+      if (feedback) feedback.textContent = msg;
+      if (label) label.textContent = msg;
+      setTimeout(function () {
+        if (feedback) feedback.textContent = "";
+        if (label) label.textContent = "Compartir";
+      }, 2500);
+    }
+    function copiar(url) {
+      function ok() { aviso("¡Enlace copiado!"); }
+      function falhou() { aviso("Copia el enlace de la barra de direcciones"); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(ok).catch(falhou);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy") ? ok() : falhou(); }
+        catch (e) { falhou(); }
+        ta.remove();
+      }
+    }
+    btn.addEventListener("click", function () {
+      var dados = { title: document.title, text: document.title, url: location.href };
+      if (navigator.share) {
+        navigator.share(dados).catch(function (e) {
+          if (e && e.name !== "AbortError") copiar(dados.url);
+        });
+      } else {
+        copiar(dados.url);
+      }
+    });
+  });
+});
