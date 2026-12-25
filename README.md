@@ -19,3 +19,12 @@ paginação e feed/wp-json não foram espelhados (igual ao site principal).
 `mirror.py` reproduz o espelhamento. Deploy: qualquer hospedagem estática
 (Cloudflare Pages) apontando a raiz deste repo; domínio es.lightdefi.org
 após aprovação do dono.
+
+Revisão UX/UI 25/12/2026 (ordem do dono): Tailwind CSS (build local,
+`src/input.css` + `tailwind.config.js` → `assets/tailwind.css`) com
+componentes no padrão shadcn/ui — Sheet (menu mobile painel escuro
+largura total, X/backdrop/Esc/link fecham), Button, Card, Progress,
+Alert — identidade marinho/âmbar. Comprar → https://dex.lightdefi.org
+em todas as páginas; White Paper/CertiK Audit nos PDFs da DEX.
+Fotos da equipe locais em `wp-content/uploads/2021/12/` (6 de 7;
+Dani Alves não tem foto no arquivo do Wayback). Sem deploy nesta revisão.
