@@ -140,3 +140,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+/* ld-buy-guard: Comprar LIGHT direto p/ DEX, mesma aba, sem interceptacao de ancora/Elementor */
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('a[href="https://dex.lightdefi.org"]').forEach(function (a) {
+    a.removeAttribute("target");
+    a.classList.remove("elementor-item-anchor");
+    a.addEventListener("click", function (e) { e.stopPropagation(); }, true);
+  });
+});
