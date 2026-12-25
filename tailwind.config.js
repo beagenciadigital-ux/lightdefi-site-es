@@ -1,7 +1,7 @@
 /** Tailwind + padrão shadcn/ui — identidade LightDeFi (marinho + âmbar).
  *  Build: npx tailwindcss@3.4.17 -i src/input.css -o assets/tailwind.css --minify */
 module.exports = {
-  content: ["./index.html", "./blog/index.html", "./equipo/index.html", "./assets/menu.js"],
+  content: ["./index.html", "./blog/index.html", "./equipo/index.html", "./assets/menu.js", "./assets/animations.js"],
   theme: {
     extend: {
       colors: {

@@ -78,3 +78,186 @@
     @apply mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 font-semibold text-amber-900;
   }
 }
+
+/* ===== Animações (idêntico nos dois sites; JS em assets/animations.js) =====
+   Entrada ao rolar, hero, contadores, barras, menu mobile deslizando e
+   hover de cards/botões. Fica em @layer base p/ nenhum seletor ser
+   removido pelo tree-shaking do Tailwind; a especificidade é maior que a
+   dos componentes onde precisa vencer (a.btn, nav.ui-sheet, div.progress-bar).
+   prefers-reduced-motion já zera durações na regra global acima, e o JS
+   nem esconde/conta nesse caso. */
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  @keyframes ld-fade-up {
+    from { opacity: 0; transform: translateY(26px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ld-hero-in {
+    from { opacity: 0; transform: translateY(22px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes ld-kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.09); }
+  }
+  @keyframes ld-sheet-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes ld-sheet-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes ld-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes ld-stripes {
+    from { background-position: 1rem 0; }
+    to { background-position: 0 0; }
+  }
+  @keyframes ld-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(252, 185, 0, 0.55); }
+    70% { box-shadow: 0 0 0 14px rgba(252, 185, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(252, 185, 0, 0); }
+  }
+
+  /* Hero: seção entra animada; widgets em cascata (delay via JS) */
+  .ld-hero { animation: ld-hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .ld-hero-item {
+    animation: ld-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--ld-delay, 0ms);
+  }
+  /* Slides do hero: zoom lento no fundo + título/descrição entrando
+     a cada troca de slide */
+  .swiper-slide-active .swiper-slide-bg {
+    animation: ld-kenburns 7s ease-out both;
+  }
+  .swiper-slide-active .elementor-slide-heading {
+    animation: ld-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+  }
+  .swiper-slide-active .elementor-slide-description {
+    animation: ld-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
+  }
+
+  /* Entrada ao rolar (classes aplicadas pelo JS; sem JS nada some) */
+  .ld-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--ld-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .ld-reveal.ld-in { opacity: 1; transform: translateY(0); }
+  /* Card revelando: a transição de entrada vence a de hover até limpar */
+  article.elementor-post.ld-reveal, .card.ld-reveal, .ui-card.ld-reveal,
+  .ui-card-light.ld-reveal {
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--ld-delay, 0ms);
+  }
+  @media print {
+    .ld-reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  /* Hover: botões sobem, cards levantam, foto do post dá zoom */
+  a.btn, button.btn, a.ui-btn, button.ui-btn, a.elementor-button,
+  button.btn-share, a[data-ld-buy-bubble] {
+    transition:
+      transform 0.25s ease, box-shadow 0.25s ease,
+      background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  a.btn:hover, button.btn:hover, a.ui-btn:hover, button.ui-btn:hover,
+  a.elementor-button:hover, button.btn-share:hover,
+  a[data-ld-buy-bubble]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+  a.btn:active, button.btn:active, a.ui-btn:active, a.elementor-button:active {
+    transform: translateY(0) scale(0.98);
+  }
+  article.elementor-post, .card, .ui-card, .ui-card-light,
+  .elementor-element-f08d918 .elementor-column > .elementor-widget-wrap {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  article.elementor-post:hover, .card:hover, .ui-card:hover,
+  .ui-card-light:hover,
+  .elementor-element-f08d918 .elementor-column > .elementor-widget-wrap:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+  }
+  article.elementor-post img { transition: transform 0.5s ease; }
+  article.elementor-post:hover img { transform: scale(1.06); }
+  a.elementor-social-icon {
+    transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  a.elementor-social-icon:hover { transform: translateY(-3px) scale(1.08); }
+
+  /* Botão de compra pulsando (chama o olho sem mover o layout) */
+  a[data-ld-buy-bubble],
+  .elementor-element-3a884ac a.elementor-button {
+    animation: ld-pulse 2.2s ease-out infinite;
+  }
+
+  /* Barras de progresso: listras em movimento sobre o âmbar
+     (a largura 0 → 50/30/20% é animada pelo JS com a % contando) */
+  div.progress-bar, div.ui-progress-bar {
+    background-color: #fcb900;
+    background-image: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.22) 25%, transparent 25%,
+      transparent 50%, rgba(255, 255, 255, 0.22) 50%,
+      rgba(255, 255, 255, 0.22) 75%, transparent 75%);
+    background-size: 1rem 1rem;
+    animation: ld-stripes 0.9s linear infinite;
+  }
+
+  /* Menu mobile EN: <dialog> desliza p/ dentro e p/ fora, fundo esmaece,
+     links entram em cascata (--ld-i via JS) */
+  #ld-drawer[open] { animation: ld-sheet-in 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  #ld-drawer.ld-sheet-out { animation: ld-sheet-out 0.26s ease-in both; }
+  #ld-drawer::backdrop { animation: ld-fade-in 0.3s ease; }
+  #ld-drawer[open] .sheet-link {
+    animation: ld-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(90ms + var(--ld-i, 0) * 55ms);
+  }
+
+  /* Menu mobile ES: Sheet desliza nos dois sentidos (antes sumia de uma
+     vez ao fechar) e o fundo esmaece; links em cascata */
+  nav.ui-sheet {
+    visibility: hidden;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.36s;
+  }
+  nav.ui-sheet.ui-sheet-open {
+    visibility: visible;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+  div.ui-sheet-backdrop {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.32s ease, visibility 0s linear 0.32s;
+  }
+  div.ui-sheet-backdrop.ui-sheet-backdrop-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.32s ease, visibility 0s;
+  }
+  @media (min-width: 1024px) {
+    div.ui-sheet-backdrop { display: none; }
+  }
+  .ui-sheet-open .ui-sheet-link {
+    animation: ld-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(90ms + var(--ld-i, 0) * 55ms);
+  }
+}
